@@ -10,6 +10,19 @@ export const auth = betterAuth({
     enabled: true,
   },
 
+  user: {
+    additionalFields: {
+      // better-auth only accepts/stores user fields declared here.
+      // Without this, any extra "role" sent from the client is silently dropped.
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "patient",
+        input: true,
+      },
+    },
+  },
+
   database: mongodbAdapter(db, {
     client,
   }),
