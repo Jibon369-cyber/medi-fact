@@ -36,7 +36,11 @@ export function SignInForm() {
     setIsSubmitting(true);
 
     try {
-      const { error: signInError } = await signIn.email({ email, password });
+      const { error: signInError } = await signIn.email({
+        email,
+        password,
+        rememberMe: formData.get("remember") === "on",
+      });
 
       if (signInError) {
         setError(
@@ -45,7 +49,7 @@ export function SignInForm() {
         return;
       }
 
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } catch (err) {
       setError(
@@ -66,7 +70,12 @@ export function SignInForm() {
         </AuthNotice>
       ) : null}
 
-      <GoogleButton label="Continue with Google" />
+      <GoogleButton
+        label="Continue with Google"
+        callbackURL="/dashboard"
+        errorCallbackURL="/sign-in"
+        onError={setError}
+      />
       <AuthDivider>or sign in with email</AuthDivider>
 
       <div className="space-y-5">

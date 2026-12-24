@@ -1,3 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
+import { signIn } from "@/lib/auth-client";
+
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
@@ -23,16 +29,72 @@ function GoogleIcon() {
 
 type GoogleButtonProps = {
   label: string;
+  callbackURL?: string;
+  errorCallbackURL?: string;
+  requestSignUp?: boolean;
+  additionalData?: Record<string, unknown>;
+  onError?: (message: string) => void;
 };
 
-export function GoogleButton({ label }: GoogleButtonProps) {
+export function GoogleButton({
+  label,
+  callbackURL = "/dashboard",
+  errorCallbackURL = "/sign-in",
+  requestSignUp,
+  additionalData,
+  onError,
+}: GoogleButtonProps) {
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const handleGoogleSignIn = async () => {
+    if (isRedirecting) return;
+
+    setIsRedirecting(true);
+
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL,
+        errorCallbackURL,
+        requestSignUp,
+        additionalData,
+      });
+
+      if (error) {
+        onError?.(
+          error.message || "We couldn't start Google sign-in. Please try again.",
+        );
+        setIsRedirecting(false);
+      }
+    } catch (err) {
+      onError?.(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
+      setIsRedirecting(false);
+    }
+  };
+
   return (
     <button
       type="button"
-      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-[#082F3B] transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+      onClick={handleGoogleSignIn}
+      disabled={isRedirecting}
+      aria-busy={isRedirecting}
+      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-[#082F3B] transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
     >
-      <GoogleIcon />
-      {label}
+      {isRedirecting ? (
+        <>
+          <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
+          Redirecting to Google
+        </>
+      ) : (
+        <>
+          <GoogleIcon />
+          {label}
+        </>
+      )}
     </button>
   );
 }

@@ -154,7 +154,7 @@ export function SignUpForm() {
         name,
         email,
         password,
-        role,
+        requestedRole: role,
         image: imageUrl ?? undefined,
       });
 
@@ -165,7 +165,7 @@ export function SignUpForm() {
         return;
       }
 
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } catch (err) {
       setError(
@@ -186,7 +186,14 @@ export function SignUpForm() {
         </AuthNotice>
       ) : null}
 
-      <GoogleButton label='Sign up with Google' />
+      <GoogleButton
+        label='Sign up with Google'
+        callbackURL="/dashboard"
+        errorCallbackURL="/sign-up"
+        requestSignUp
+        additionalData={{ requestedRole: role }}
+        onError={setError}
+      />
       <AuthDivider>or sign up with email</AuthDivider>
 
       <div className='space-y-4'>
